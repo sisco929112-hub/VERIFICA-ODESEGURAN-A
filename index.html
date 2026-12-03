@@ -5,284 +5,304 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Verificação de Segurança</title>
   <style>
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
 
     body {
-      background-color: #f2f2f2;
-      display: flex;
-      justify-content: center;
-      align-items: center;
       min-height: 100vh;
-      color: #333333;
-      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      color: #1f2937;
+      padding: 20px;
     }
 
     .card {
-      background: #ffffff;
-      border: 1px solid #e0e0e0;
-      border-radius: 8px;
-      padding: 36px 28px;
-      max-width: 380px;
       width: 100%;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+      max-width: 380px;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 32px 28px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
       text-align: center;
     }
 
-    h1 {
-      font-size: 1.35rem;
+    .title {
+      font-size: 1.25rem;
       font-weight: 600;
-      color: #202124;
+      color: #111827;
       margin-bottom: 8px;
     }
 
-    p.subtitle {
-      font-size: 0.92rem;
-      color: #5f6368;
-      margin-bottom: 26px;
-      line-height: 1.4;
+    .subtitle {
+      font-size: 0.9rem;
+      color: #6b7280;
+      margin-bottom: 24px;
+      line-height: 1.45;
     }
 
-    /* Caixa estilo reCAPTCHA clássica */
-    .recaptcha-box {
-      display: inline-flex;
-      align-items: center;
-      justify-content: space-between;
-      width: 302px;
-      height: 76px;
-      background: #f9f9f9;
-      border: 1px solid #d3d3d3;
-      border-radius: 3px;
-      box-shadow: 0 0 4px 1px rgba(0, 0, 0, 0.06);
-      padding: 0 12px;
-      user-select: none;
-      cursor: pointer;
-      transition: background-color 0.2s;
-    }
-
-    .recaptcha-box:hover {
-      background: #f7f7f7;
-    }
-
-    .recaptcha-left {
+    .captcha-box {
       display: flex;
       align-items: center;
-      gap: 12px;
+      justify-content: space-between;
+      background: #f9fafb;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      padding: 14px 16px;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
     }
 
-    .checkbox-container {
+    .captcha-box:hover:not(.disabled) {
+      border-color: #9ca3af;
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .captcha-box:focus-visible {
+      outline: 2px solid #2563eb;
+      outline-offset: 2px;
+    }
+
+    .captcha-box.disabled {
+      cursor: default;
+    }
+
+    .captcha-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .checkbox-wrapper {
       width: 28px;
       height: 28px;
-      background: #ffffff;
-      border: 2px solid #c1c1c1;
-      border-radius: 2px;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: border-color 0.2s;
+      position: relative;
       flex-shrink: 0;
     }
 
-    .recaptcha-box:hover .checkbox-container {
-      border-color: #b2b2b2;
+    .checkbox-square {
+      width: 26px;
+      height: 26px;
+      background: #ffffff;
+      border: 2px solid #c1c7d0;
+      border-radius: 4px;
+      transition: border-color 0.15s ease, opacity 0.15s ease;
     }
 
-    .label-text {
-      font-size: 14px;
-      color: #222222;
-      font-weight: 400;
+    .captcha-box:hover:not(.disabled) .checkbox-square {
+      border-color: #6b7280;
     }
 
-    /* Animação de carregamento */
     .spinner {
       display: none;
-      width: 16px;
-      height: 16px;
-      border: 2.5px solid #4285f4;
-      border-top-color: transparent;
+      width: 26px;
+      height: 26px;
+      border: 3px solid #e5e7eb;
+      border-top-color: #2563eb;
       border-radius: 50%;
-      animation: spin 0.7s linear infinite;
+      animation: spin 0.75s linear infinite;
     }
 
-    /* Ícone de sucesso */
     .checkmark {
       display: none;
-      width: 18px;
-      height: 18px;
-      color: #0f9d58;
+      width: 28px;
+      height: 28px;
     }
 
-    /* Estados da caixa */
-    .recaptcha-box.loading {
-      cursor: wait;
-    }
-    .recaptcha-box.loading .checkbox-container {
-      border: none;
-      background: transparent;
-    }
-    .recaptcha-box.loading .spinner {
-      display: block;
-    }
-
-    .recaptcha-box.verified {
-      cursor: default;
-    }
-    .recaptcha-box.verified .checkbox-container {
-      border: none;
-      background: transparent;
-    }
-    .recaptcha-box.verified .checkmark {
-      display: block;
-      animation: pop 0.25s ease-out;
+    .checkmark path {
+      stroke: #16a34a;
+      stroke-width: 3.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      stroke-dasharray: 40;
+      stroke-dashoffset: 40;
+      animation: drawCheck 0.35s ease forwards;
     }
 
-    /* Lado direito do reCAPTCHA */
-    .recaptcha-right {
+    .captcha-label {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: #1f2937;
+    }
+
+    .captcha-badge {
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
       gap: 2px;
+      color: #6b7280;
     }
 
-    .recaptcha-logo {
-      width: 26px;
-      height: 26px;
+    .captcha-badge svg {
+      width: 28px;
+      height: 28px;
     }
 
-    .brand-title {
-      font-size: 10px;
-      color: #555555;
+    .captcha-badge span {
+      font-size: 0.65rem;
+      letter-spacing: 0.02em;
+      color: #6b7280;
+    }
+
+    .verify-btn {
+      margin-top: 20px;
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 8px;
+      background-color: #2563eb;
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .verify-btn:hover:not(:disabled) {
+      background-color: #1d4ed8;
+    }
+
+    .verify-btn:disabled {
+      opacity: 0.65;
+      cursor: default;
+    }
+
+    .status {
+      margin-top: 14px;
+      min-height: 20px;
+      font-size: 0.85rem;
+      color: #4b5563;
+    }
+
+    .status.success {
+      color: #15803d;
       font-weight: 500;
-      letter-spacing: -0.2px;
     }
 
-    .brand-links {
-      font-size: 8px;
-      color: #555555;
+    /* Estados da verificação */
+    .is-loading .checkbox-square {
+      display: none;
     }
 
-    .brand-links span {
-      margin: 0 1px;
-    }
-
-    /* Status e Mensagens */
-    .status-msg {
-      margin-top: 18px;
-      font-size: 0.88rem;
-      min-height: 22px;
-      color: #1a73e8;
-      font-weight: 500;
-    }
-
-    .status-msg.success {
-      color: #0f9d58;
-    }
-
-    .fallback-link {
+    .is-loading .spinner {
       display: block;
-      margin-top: 12px;
-      font-size: 0.82rem;
-      color: #1a73e8;
-      text-decoration: none;
     }
 
-    .fallback-link:hover {
-      text-decoration: underline;
+    .is-verified .checkbox-square,
+    .is-verified .spinner {
+      display: none;
+    }
+
+    .is-verified .checkmark {
+      display: block;
     }
 
     @keyframes spin {
-      to { transform: rotate(360deg); }
+      to {
+        transform: rotate(360deg);
+      }
     }
 
-    @keyframes pop {
-      0% { transform: scale(0.4); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
+    @keyframes drawCheck {
+      to {
+        stroke-dashoffset: 0;
+      }
     }
   </style>
 </head>
 <body>
-
   <main class="card">
-    <h1>Verificação de Segurança</h1>
-    <p class="subtitle">Confirme que você não é um robô para continuar.</p>
+    <h1 class="title">Verificação de Segurança</h1>
+    <p class="subtitle">Confirme abaixo para continuar para a página solicitada.</p>
 
-    <!-- Caixa de verificação limpa e sem erros de chave -->
-    <div class="recaptcha-box" id="recaptchaBox" role="button" tabindex="0" aria-label="Não sou um robô">
-      <div class="recaptcha-left">
-        <div class="checkbox-container" id="checkboxContainer">
+    <div
+      id="captchaBox"
+      class="captcha-box"
+      role="checkbox"
+      aria-checked="false"
+      aria-label="Não sou um robô"
+      tabindex="0"
+    >
+      <div class="captcha-left">
+        <div class="checkbox-wrapper" aria-hidden="true">
+          <div class="checkbox-square"></div>
           <div class="spinner"></div>
-          <svg class="checkmark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12" />
+          <svg class="checkmark" viewBox="0 0 28 28">
+            <path d="M5 14.5 L11.5 21 L23 8" />
           </svg>
         </div>
-        <span class="label-text" id="labelText">Não sou um robô</span>
+        <span class="captcha-label">Não sou um robô</span>
       </div>
 
-      <div class="recaptcha-right" aria-hidden="true">
-        <svg class="recaptcha-logo" viewBox="0 0 48 48" fill="none">
-          <path d="M24 4C12.95 4 4 12.95 4 24C4 35.05 12.95 44 24 44C35.05 44 44 35.05 44 24C44 12.95 35.05 4 24 4Z" fill="#4285F4" fill-opacity="0.1"/>
-          <path d="M36 24C36 30.63 30.63 36 24 36C17.37 36 12 30.63 12 24C12 17.37 17.37 12 24 12C27.05 12 29.83 13.14 31.95 15.02L27.93 19.04C26.85 18.06 25.49 17.47 24 17.47C20.4 17.47 17.47 20.4 17.47 24C17.47 27.6 20.4 30.53 24 30.53C27.24 30.53 29.93 28.16 30.43 25.07H24V19.73H35.85C35.95 20.47 36 21.22 36 22V24Z" fill="#4285F4"/>
+      <div class="captcha-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="#2563eb" />
+          <path d="M9 12l2 2 4-4" stroke="#16a34a" />
         </svg>
-        <span class="brand-title">reCAPTCHA</span>
-        <span class="brand-links">Privacidade<span>•</span>Termos</span>
+        <span>Verificação</span>
       </div>
     </div>
 
-    <div class="status-msg" id="statusMsg"></div>
-    <a href="https://subwaymoney-coral.vercel.app/" class="fallback-link" id="fallbackLink" style="display: none;">
-      Clique aqui se não for redirecionado
-    </a>
+    <button id="verifyBtn" class="verify-btn" type="button">
+      Verificar
+    </button>
+
+    <p id="statusText" class="status" aria-live="polite"></p>
   </main>
 
   <script>
-    const REDIRECT_URL = "https://subwaymoney-coral.vercel.app/";
-    const box = document.getElementById("recaptchaBox");
-    const label = document.getElementById("labelText");
-    const statusMsg = document.getElementById("statusMsg");
-    const fallbackLink = document.getElementById("fallbackLink");
+    const REDIRECT_URL = "https://pt.wikipedia.org/wiki/Angola";
 
-    let isDone = false;
+    const captchaBox = document.getElementById("captchaBox");
+    const verifyBtn = document.getElementById("verifyBtn");
+    const statusText = document.getElementById("statusText");
 
-    function handleVerify() {
-      if (isDone) return;
-      isDone = true;
+    let inProgress = false;
 
-      box.classList.add("loading");
-      label.textContent = "A verificar...";
-      statusMsg.textContent = "Validando a verificação...";
+    function startVerification() {
+      if (inProgress) return;
+      inProgress = true;
+
+      captchaBox.classList.add("is-loading", "disabled");
+      verifyBtn.disabled = true;
+      verifyBtn.textContent = "Verificando...";
+      statusText.classList.remove("success");
+      statusText.textContent = "Validando verificação...";
 
       setTimeout(() => {
-        box.classList.remove("loading");
-        box.classList.add("verified");
-        label.textContent = "Verificado com sucesso";
-        statusMsg.classList.add("success");
-        statusMsg.textContent = "Verificação concluída! A redirecionar...";
-        fallbackLink.style.display = "block";
+        captchaBox.classList.remove("is-loading");
+        captchaBox.classList.add("is-verified");
+        captchaBox.setAttribute("aria-checked", "true");
+
+        verifyBtn.textContent = "Verificado";
+        statusText.classList.add("success");
+        statusText.textContent = "Verificação concluída! Redirecionando...";
 
         setTimeout(() => {
-          try {
-            if (window.top && window.top !== window.self) {
-              window.top.location.href = REDIRECT_URL;
-            } else {
-              window.location.href = REDIRECT_URL;
-            }
-          } catch (e) {
-            window.location.href = REDIRECT_URL;
-          }
-        }, 800);
+          window.location.href = REDIRECT_URL;
+        }, 650);
       }, 1000);
     }
 
-    box.addEventListener("click", handleVerify);
-    box.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        handleVerify();
+    captchaBox.addEventListener("click", startVerification);
+    verifyBtn.addEventListener("click", startVerification);
+
+    captchaBox.addEventListener("keydown", (event) => {
+      if (event.key === " " || event.key === "Enter") {
+        event.preventDefault();
+        startVerification();
       }
     });
   </script>
